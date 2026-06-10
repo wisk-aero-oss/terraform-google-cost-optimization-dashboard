@@ -1,0 +1,16 @@
+-- Extract the following fields from taxonomy data and sku description
+-- 1. Category
+-- 2. Type
+-- 3. SubType
+-- 4. UsageType
+-- CREATE OR REPLACE FUNCTION ${dashboard_dataset_id}.ItemSpec(
+--   service STRING, category STRING, taxonomy STRING, sku STRING
+-- )
+-- AS (
+  STRUCT(
+    `${dashboard_dataset_id}.Recategorize`(service, category, taxonomy, sku) as pricing_category,
+    `${dashboard_dataset_id}.Type`(service, taxonomy, sku) as pricing_type,
+    `${dashboard_dataset_id}.SubType`(service, taxonomy, sku) as pricing_sub_type,
+    `${dashboard_dataset_id}.UsageType`(taxonomy) as pricing_usage_type
+  )
+-- );

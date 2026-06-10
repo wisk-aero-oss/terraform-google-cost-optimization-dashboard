@@ -1,0 +1,14 @@
+-- Extract UsageType information from taxonomy data
+-- CREATE OR REPLACE FUNCTION ${dashboard_dataset_id}.UsageType(taxonomy STRING)
+-- AS (
+  CASE
+    -- Compute Engine
+    WHEN REGEXP_CONTAINS(taxonomy, 'offline') THEN 'Commitment'
+    WHEN REGEXP_CONTAINS(taxonomy, 'gce->vms commit') THEN 'Commitment'
+    -- Compute Engine GPUS
+    WHEN REGEXP_CONTAINS(taxonomy, 'gpus->gpus commit') THEN 'Commitment'
+    -- Compute Engine Storage
+    WHEN REGEXP_CONTAINS(taxonomy, 'commit') THEN 'Commitment'
+    ELSE 'Usage'
+  END
+-- );

@@ -1,0 +1,62 @@
+-- Extract 'Category' or re-categorize 'Category' from taxonomy data and sku description.
+-- CREATE OR REPLACE FUNCTION ${dashboard_dataset_id}.Recategorize(
+--   service STRING, category STRING, taxonomy STRING, sku STRING
+-- )
+-- AS (
+  CASE
+    -- Compute Engine
+    WHEN service = 'Compute Engine' and category = 'Compute'
+      THEN(
+        CASE
+          WHEN REGEXP_CONTAINS(taxonomy, r'ingress|egress|network other')
+            THEN 'Network'
+          WHEN REGEXP_CONTAINS(taxonomy, r'premium image') THEN 'Premium Image'
+          WHEN REGEXP_CONTAINS(taxonomy, r'gce->vms|vm image storage') THEN 'VM'
+          WHEN REGEXP_CONTAINS(taxonomy, r'gpus->gpus') THEN 'GPU'
+          WHEN REGEXP_CONTAINS(taxonomy, r'persistent disk|local ssd')
+            THEN 'Persistent Disk'
+          -- fallback
+          ELSE category
+          END
+      )
+    -- Compute Engine Network
+    WHEN service = 'Compute Engine' and category = 'Network' THEN 'Network'
+    -- Compute Engine Marketplace Services
+    WHEN service = 'Compute Engine' and category = 'Marketplace Services'
+      THEN 'Marketplace Services'
+    -- Compute Engine Analytics|Dataproc
+    WHEN service = 'Compute Engine' and category = 'Analytics'
+      THEN(
+        CASE
+          WHEN REGEXP_CONTAINS(taxonomy, r'analytics->(cloud dataflow)')
+            THEN 'Cloud Dataflow'
+          WHEN REGEXP_CONTAINS(taxonomy, r'analytics->cloud dataproc')
+            THEN 'Cloud Dataproc'
+          -- fallback
+          ELSE category
+          END
+      )
+    -- Cloud storage Network - NOTE: Nothing to recategorize
+    WHEN service = 'Cloud Storage' and category = 'Network' THEN 'Network'
+    WHEN service = 'Cloud Storage' and category = 'Storage'
+      THEN(
+        CASE
+          -- Cloud Storage Retrieval
+          WHEN REGEXP_CONTAINS(sku, r'data retrieval') THEN 'Data Retrieval'
+          -- Cloud Storage Operations
+          WHEN REGEXP_CONTAINS(taxonomy, r'gcs->ops') THEN 'Operations'
+          WHEN REGEXP_CONTAINS(taxonomy, r'early delete') THEN 'Early Deletes'
+          -- fallback
+          ELSE 'Data Storage'
+          END
+      )
+    -- Bigquery
+    WHEN
+        service IN (
+          'BigQuery', 'BigQuery Reservation API', 'BigQuery Storage API'
+        )
+      THEN category
+    -- Catch all other cases
+    ELSE '_PARSE_ERROR'
+    END
+-- );

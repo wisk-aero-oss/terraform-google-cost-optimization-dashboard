@@ -1,0 +1,40 @@
+-- Extract SubType information from taxonomy data and sku description.
+-- CREATE OR REPLACE FUNCTION ${dashboard_dataset_id}.SubType(service STRING, taxonomy STRING, sku STRING)
+-- AS (
+  CASE
+    -- Compute Engine Cores
+    WHEN REGEXP_CONTAINS(taxonomy, r'gce->vms(.*)cores:') and REGEXP_CONTAINS(sku, r'^commit.*cpu') THEN
+      IFNULL(REGEXP_EXTRACT(sku, r'commit.*: (.*) cpu .*'), 'Standard')
+    WHEN REGEXP_CONTAINS(taxonomy, r'gce->vms(.*)cores:') and REGEXP_CONTAINS(sku, r'^commit.*core') THEN
+      IFNULL(REGEXP_EXTRACT(sku, r'commit.*: (.*) core .*'), 'Standard')
+    WHEN REGEXP_CONTAINS(taxonomy, r'gce->vms(.*)cores:') and REGEXP_CONTAINS(sku, r'^preemptible .* instance') THEN
+      REGEXP_EXTRACT(sku, r'^preemptible(.*) instance .*')
+    WHEN REGEXP_CONTAINS(taxonomy, r'gce->vms(.*)cores:') and REGEXP_CONTAINS(sku, r'^preemptible .* core') THEN
+      REGEXP_EXTRACT(sku, r'^preemptible(.*) core .*')
+    WHEN REGEXP_CONTAINS(taxonomy, r'gce->vms(.*)cores:') and REGEXP_CONTAINS(sku, r'premium') THEN
+      REGEXP_EXTRACT(sku, r'(.*) premium .*')
+    WHEN REGEXP_CONTAINS(taxonomy, r'gce->vms(.*)cores:') and REGEXP_CONTAINS(sku, r'instance') THEN
+      REGEXP_EXTRACT(sku, r'(.*) instance .*')
+    WHEN REGEXP_CONTAINS(taxonomy, r'gce->vms(.*)cores:') and REGEXP_CONTAINS(sku, r'core') THEN
+      REGEXP_EXTRACT(sku, r'(.*) core .*')
+    -- Compute Engine RAM
+    WHEN REGEXP_CONTAINS(taxonomy, r'gce->vms(.*)memory:') and REGEXP_CONTAINS(sku, r'^commit') THEN
+      IFNULL(REGEXP_EXTRACT(sku, r'commit.*: (.*) ram .*'), 'Standard')
+    WHEN REGEXP_CONTAINS(taxonomy, r'gce->vms(.*)memory:') and REGEXP_CONTAINS(sku, r'^preemptible .* instance') THEN
+      REGEXP_EXTRACT(sku, r'^preemptible(.*) instance .*')
+    WHEN REGEXP_CONTAINS(taxonomy, r'gce->vms(.*)memory:') and REGEXP_CONTAINS(sku, r'^preemptible .* ram') THEN
+      REGEXP_EXTRACT(sku, r'^preemptible(.*) ram .*')
+    WHEN REGEXP_CONTAINS(taxonomy, r'gce->vms(.*)memory:') and REGEXP_CONTAINS(sku, r'premium') THEN
+      REGEXP_EXTRACT(sku, r'(.*) premium .*')
+    WHEN REGEXP_CONTAINS(taxonomy, r'gce->vms(.*)memory:') and REGEXP_CONTAINS(sku, r'instance') THEN
+      REGEXP_EXTRACT(sku, r'(.*) instance .*')
+    WHEN REGEXP_CONTAINS(taxonomy, r'gce->vms(.*)memory:') and REGEXP_CONTAINS(sku, r'ram') THEN
+      REGEXP_EXTRACT(sku, r'(.*) ram .*')
+    -- Cloud Storage
+    WHEN service = 'Cloud Storage' THEN ''
+    -- BQ
+    WHEN service LIKE 'BigQuery%' THEN ''
+    -- catch all
+    ELSE ''
+    END
+-- );
