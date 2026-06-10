@@ -36,6 +36,11 @@ variable "cost_optimization_dataset_id" {
 #  type        = string
 #  default     = "co_dashboard"
 #}
+variable "looker_template_report_id" {
+  description = "Looker Cost Optimization report ID"
+  type        = string
+  default     = "6cf564a4-9c94-4cfd-becd-b9c770ee7aa2"
+}
 variable "pricing_table_id_prefix" {
   description = "Cost Optimization Pricing table ID prefix"
   type        = string

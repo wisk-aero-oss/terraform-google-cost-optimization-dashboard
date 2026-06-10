@@ -229,6 +229,9 @@ resource "google_project_iam_member" "sa_viewer" {
 }
 # project: viewer  - billing.resourceCosts.get
 # billing acc: billing.viewer  - billing.accounts.getSpendingInformation
+
+## Make this optional
+## Move to observability module and service account
 resource "google_bigquery_dataset" "recommender" {
   #checkov:skip=CKV_GCP_81:CEK not needed
   project                    = var.project_id
